@@ -126,3 +126,80 @@ Users from Overall Paid Traffic
 New Users from Overall Paid Traffic
 Transacation from Overall Paid Traffic
 Product List Page (PLP)
+
+
+
+Space OPtimization
+
+
+bin_data <- read.csv("C:\\Users\\PRASHANT.DHAMALE\\Desktop\\Analytics\\Space Optimization\\3S_10B_Import_R.csv")
+head(bin_data)
+bin_data$MODULE <- rep (c("A","B","C"),30)
+
+no_stores <- length(unique(bin_data$STORE_NAME))  # 3
+store_name <- unique(bin_data$STORE_NAME)
+
+no_cat <- length(unique(bin_data$SEGMENT))  # 5
+no_brands <- length(unique(bin_data$BRAND))  # 10
+no_modules <- length(unique(bin_data$MODULE_NO)) #3
+no_dis_floor <- length(unique(bin_data$FLOOR_NO)) #3
+
+const_mat <- matrix(nrow = 90, ncol = 82)
+#head(const_mat)
+
+# Objective function #
+const_mat[,1] <- bin_data$SPSF.MODULE_SIZE
+
+# Total Area Constraint #
+const_mat[,2] <- bin_data$MODULE_SIZE
+
+# Store Area Constraint #
+for(j in 1:no_stores)
+{
+  for(i in 1:nrow(bin_data))
+  {
+    if(bin_data[i,1] == j){const_mat[i,j+2] <- bin_data[i,9]} else {const_mat[i,j+2] <- 0}
+  }
+}
+head(const_mat[,1:5])
+
+# each head() atmost one module #
+j<-j+no_stores
+
+for(l in 1:no_stores){
+for(k in 1:no_brands){
+for(i in 1:nrow(bin_data))
+{
+  if(bin_data[i,1] == l && bin_data[i,5] == k)
+  {const_mat[i,j] <- 1 } else {const_mat[i,j] <- 0}
+}
+  j<- j+1
+}
+}
+
+const_mat[,1:36]
+
+# Floor wise constraint #
+
+for(l in 1:no_stores){
+for(k in 1:no_dis_floor){
+for(i in 1:nrow(bin_data))
+{
+  if(bin_data[i,1] == l && bin_data[i,12] == k)
+  {const_mat[i,j] <- bin_data[i,9]} else {const_mat[i,j] <- 0}
+}
+j <- j+1
+}
+}
+
+
+# Category wise bounds (PAN India level)
+for(k in 1:no_cat){
+ for(i in 1:nrow(bin_data))
+{
+  if(bin_data[i,3] == k)
+  {const_mat[i,j] <- bin_data[i,9]} else {const_mat[i,j] <- 0}
+}
+j <- j+1
+}
+const_mat[,44:50]
